@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mr. Twelve — M12 Demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f7f3e8;color:#17211c}
+header{background:#063f2e;color:#fff;padding:18px 28px;display:flex;gap:18px;align-items:center}
+.logo{background:#fff;color:#063f2e;border-radius:8px;padding:10px 14px;font-weight:800;text-align:center;line-height:1.1}
+.logo small{display:block;font-size:9px;letter-spacing:2px;font-weight:600}
+h1{margin:0;font-size:28px;letter-spacing:1px}.sub{color:#f2c14e;margin-top:4px}
+nav{background:#fff;padding:12px 20px;border-bottom:3px solid #d9a441;display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:5}
+nav button{border:1px solid #9db8ad;background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font-size:15px}
+nav button.on,nav button:hover{background:#063f2e;color:#fff}
+main{max-width:1180px;margin:28px auto;padding:0 20px 50px}
+.notice{background:#fff3cd;border:1px solid #d9a441;border-radius:10px;padding:12px 16px;margin-bottom:18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.card{background:#fff;border-radius:12px;padding:18px;box-shadow:0 2px 8px #0001}.card b{font-size:24px;display:block;margin-top:8px}.card span{color:#5b6b62}
+.wrap{overflow:auto;background:#fff;border-radius:12px;box-shadow:0 2px 8px #0001}
+table{border-collapse:collapse;width:100%;min-width:760px}th{background:#063f2e;color:#fff;text-align:left;padding:12px}td{padding:11px 12px;border-bottom:1px solid #e5e0d2}
+input{width:100%;padding:11px;border:1px solid #b9c4bd;border-radius:8px;margin:6px 0 14px;font-size:16px}
+form{background:#fff;padding:20px;border-radius:12px;max-width:640px;box-shadow:0 2px 8px #0001}
+.btn{background:#063f2e;color:#fff;border:0;border-radius:8px;padding:12px 20px;cursor:pointer;font-size:16px}
+.muted{color:#66756c}
+</style></head><body>
+<header><div class="logo">MR. TWELVE<small>HOME APPLIANCES</small></div><div><h1>MR. TWELVE</h1><div class="sub">Home Appliances | Commander City, Karachi — M12 Demo</div></div></header>
+<nav id="nav"></nav>
+<main><div class="notice"><strong>Demo only:</strong> All names, numbers and amounts on this page are fictional sample data. No real customer or shop data is included. Entries you add are saved only in your own browser (localStorage).</div><section id="app"></section></main>
+<script>
+const rs=n=>'Rs '+Number(n||0).toLocaleString('en-PK');
+const cases=[
+{name:'Demo Customer A (Sample)',item:'Sample Refrigerator',model:'Demo-100',date:'2026-12-01',cost:90000,price:105000,paid:45000,inst:6000,paidInst:5},
+{name:'Demo Customer B (Sample)',item:'Sample Split AC 1.5 Ton',model:'Demo-200',date:'2026-12-05',cost:140000,price:165000,paid:80000,inst:8500,paidInst:4},
+{name:'Demo Customer C (Sample)',item:'Sample LED TV 43 inch',model:'Demo-300',date:'2026-12-10',cost:55000,price:68000,paid:68000,inst:0,paidInst:0},
+{name:'Demo Customer D (Sample)',item:'Sample Washing Machine',model:'Demo-400',date:'2026-12-15',cost:65000,price:78000,paid:30000,inst:4800,paidInst:3}];
+const stock=[
+{product:'Sample Refrigerator',model:'Demo-100',qty:6,cost:90000,price:105000},
+{product:'Sample Split AC 1.5 Ton',model:'Demo-200',qty:4,cost:140000,price:165000},
+{product:'Sample LED TV 43 inch',model:'Demo-300',qty:9,cost:55000,price:68000},
+{product:'Sample Washing Machine',model:'Demo-400',qty:7,cost:65000,price:78000},
+{product:'Sample Ceiling Fan',model:'Demo-500',qty:25,cost:8000,price:10500}];
+const ledger=[
+{date:'2026-12-20',desc:'Sample collection - Demo Customer A',inn:6000,out:0},
+{date:'2026-12-20',desc:'Sample kharcha - shop expense',inn:0,out:2500},
+{date:'2026-12-21',desc:'Sample cash sale - Demo Customer C',inn:68000,out:0},
+{date:'2026-12-21',desc:'Sample purchase payment',inn:0,out:40000}];
+const purchases=[
+{date:'2026-12-02',supplier:'Sample Supplier One',item:'Sample Refrigerator x 4',amount:360000,paid:200000},
+{date:'2026-12-08',supplier:'Sample Supplier Two',item:'Sample LED TV x 6',amount:330000,paid:330000},
+{date:'2026-12-14',supplier:'Sample Supplier Three',item:'Sample Ceiling Fan x 20',amount:160000,paid:60000}];
+const pages=[['home','Home'],['collection','+ Collection'],['sale','+ Sale'],['cases','Cases'],['kharcha','+ Kharcha'],['inventory','Inventory'],['stock','Stock +/-'],['ledger','Ledger'],['purchasing','Purchasing'],['purchase','+ Purchase'],['closing','Daily Closing'],['profit','Monthly Profit'],['balance','Balance Sheet'],['customer','+ Customer'],['product','+ Product'],['opening','Opening Balance']];
+const nav=document.getElementById('nav'),app=document.getElementById('app');
+pages.forEach(p=>{const b=document.createElement('button');b.textContent=p[1];b.id='n-'+p[0];b.onclick=()=>show(p[0]);nav.appendChild(b)});
+function table(head,rows){return '<div class="wrap"><table><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table></div>'}
+function cards(list){return '<div class="cards">'+list.map(c=>'<div class="card"><span>'+c[0]+'</span><b>'+c[1]+'</b></div>').join('')+'</div>'}
+function entries(type){try{return JSON.parse(localStorage.getItem('m12-'+type)||'[]')}catch(e){return[]}}
+function formPage(title,type,fields){
+ const saved=entries(type);
+ app.innerHTML='<h2>'+title+'</h2><p class="muted">Demo form - saved only in this browser.</p><form id="f">'+fields.map(f=>'<label>'+f+'<input name="'+f+'" required></label>').join('')+'<button class="btn">Save demo entry</button></form>'+(saved.length?'<h3>Saved demo entries</h3>'+table(['Entry'],saved.map(s=>[Object.entries(s).map(x=>x[0]+': '+x[1]).join(' | ')])):'');
+ document.getElementById('f').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const a=entries(type);a.push(d);localStorage.setItem('m12-'+type,JSON.stringify(a));formPage(title,type,fields)};
+}
+function show(id){
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.id==='n-'+id));
+ const outstanding=cases.reduce((s,c)=>s+(c.price-c.paid),0),sales=cases.reduce((s,c)=>s+c.price,0),profit=cases.reduce((s,c)=>s+(c.price-c.cost),0),inv=stock.reduce((s,p)=>s+p.qty*p.cost,0),payable=purchases.reduce((s,p)=>s+p.amount-p.paid,0);
+ if(id==='home')app.innerHTML='<h2>Dashboard (Sample)</h2>'+cards([['Total sales (sample)',rs(sales)],['Outstanding balance (sample)',rs(outstanding)],['Gross profit (sample)',rs(profit)],['Inventory value at cost (sample)',rs(inv)],['Open cases (sample)',cases.filter(c=>c.price>c.paid).length],['Products in stock (sample)',stock.reduce((s,p)=>s+p.qty,0)+' items']])+'<p class="muted">Use the menu above: add a collection, sale or kharcha, view cases, inventory, ledger, purchasing, daily closing, monthly profit and balance sheet.</p><button class="btn" id="reset">Reset demo entries</button>',document.getElementById('reset').onclick=()=>{localStorage.clear();show('home')};
+ else if(id==='cases'){app.innerHTML='<h2>Sales / Cases (Register) - Sample</h2><input id="q" placeholder="Search: name / item / model"><div id="t"></div>';drawCases();document.getElementById('q').oninput=drawCases;}
+ else if(id==='inventory'||id==='stock')app.innerHTML='<h2>'+(id==='stock'?'Stock +/-':'Inventory')+' - Sample</h2>'+table(['Product','Model','Qty','Cost','Sale price','Value at cost'],stock.map(p=>[p.product,p.model,p.qty,rs(p.cost),rs(p.price),rs(p.qty*p.cost)]));
+ else if(id==='ledger')app.innerHTML='<h2>Ledger - Sample</h2>'+table(['Date','Description','In','Out'],ledger.map(l=>[l.date,l.desc,rs(l.inn),rs(l.out)]));
+ else if(id==='purchasing')app.innerHTML='<h2>Purchasing - Sample</h2>'+table(['Date','Supplier','Item','Amount','Paid','Balance'],purchases.map(p=>[p.date,p.supplier,p.item,rs(p.amount),rs(p.paid),rs(p.amount-p.paid)]));
+ else if(id==='closing')app.innerHTML='<h2>Daily Closing - Sample</h2>'+cards([['Cash in (sample)',rs(74000)],['Cash out (sample)',rs(42500)],['Net today (sample)',rs(31500)],['Closing cash (sample)',rs(131500)]]);
+ else if(id==='profit')app.innerHTML='<h2>Monthly Profit - Sample</h2>'+table(['Month','Sales','Cost','Gross profit','Expenses','Net profit'],[['2026-11 (sample)',rs(520000),rs(430000),rs(90000),rs(45000),rs(45000)],['2026-12 (sample)',rs(sales),rs(sales-profit),rs(profit),rs(30000),rs(profit-30000)]]);
+ else if(id==='balance')app.innerHTML='<h2>Balance Sheet - Sample</h2>'+table(['Item','Amount'],[['Cash (sample)',rs(131500)],['Customer outstanding (sample)',rs(outstanding)],['Inventory at cost (sample)',rs(inv)],['Supplier payable (sample)',rs(payable)],['Net position (sample)',rs(131500+outstanding+inv-payable)]]);
+ else if(id==='collection')formPage('+ Collection','collection',['Customer name','Amount (Rs)','Date','Note']);
+ else if(id==='sale')formPage('+ Sale','sale',['Customer name','Item','Model','Cost (Rs)','Price (Rs)','Advance paid (Rs)','Instalment (Rs)','Date']);
+ else if(id==='kharcha')formPage('+ Kharcha','kharcha',['Expense title','Amount (Rs)','Date','Note']);
+ else if(id==='purchase')formPage('+ Purchase','purchase',['Supplier','Item','Qty','Amount (Rs)','Paid (Rs)','Date']);
+ else if(id==='customer')formPage('+ Customer','customer',['Name','Contact number','Address','ID card number']);
+ else if(id==='product')formPage('+ Product','product',['Product name','Model','Qty','Cost (Rs)','Sale price (Rs)']);
+ else if(id==='opening')formPage('Opening Balance','opening',['Account / title','Opening amount (Rs)','Date','Note']);
+ window.scrollTo(0,0);
+}
+function drawCases(){const q=(document.getElementById('q').value||'').toLowerCase();const rows=cases.filter(c=>(c.name+c.item+c.model).toLowerCase().includes(q)).map(c=>[c.name,c.item,c.model,c.date,rs(c.cost),rs(c.price),rs(c.price-c.cost),rs(c.inst),c.paidInst,rs(c.paid),rs(c.price-c.paid)]);document.getElementById('t').innerHTML=table(['Name','Purchased item','Model','Date','Item cost','Item price','Profit','Instalment','Instalments paid','Total paid','Balance'],rows)}
+show('home');
+</script></body></html>
