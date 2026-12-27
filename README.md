@@ -15,7 +15,7 @@ All names, contact numbers, ID numbers and amounts in this repo are fictional sa
 
 ## Limitations
 - The original app's source code could not be downloaded/exported from CodeAIBC through the browser, so this is a look-alike recreation based on the visible screens, not the original code.
-- There is no backend, database, login or multi-user sync. Data does not persist across devices and is not shared between visitors.
+- Login gate is demo-only (admin/admin = full access, user/user = staff-limited, hiding delete/expenses/reports); there is no backend, database or multi-user sync. Add/edit entries update dashboard, cases, inventory, ledger and report totals live from localStorage. Data does not persist across devices and is not shared between visitors.
 - Calculations are simplified sample figures for demonstration; verify against the original app before any real accounting use.
 
 ## Run locally
